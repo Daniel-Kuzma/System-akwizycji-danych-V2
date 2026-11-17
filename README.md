@@ -2,6 +2,7 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white)](https://www.sqlalchemy.org/)
+[![Alembic](https://img.shields.io/badge/Alembic-6BA81E?style=for-the-badge&logo=alembic&logoColor=white)](https://alembic.sqlalchemy.org/)
 
 Druga wersja systemu akwizycji danych, oparta na REST API, służąca do rejestrowania węzłów pomiarowych, z których dane są na bieżąco odczytywane i analizowane w celu utrzymania optymalnych warunków środowiskowych (np. dla upraw szklarniowych). System działa w pełni asynchronicznie i posiada kompletną architekturę: dedykowany panel administratora, panel użytkownika, oddzielny moduł do obsługi komunikacji MQTT oraz zintegrowany system logów (serwerowych i audytowych). Projekt został zbudowany z naciskiem na najlepsze praktyki backendowe: bezpieczeństwo (JWT, Rate Limiting), separację warstw dostępu (UUID dla klientów publicznych, Integer dla relacji wewnętrznych) oraz wysoką wydajność.
 
