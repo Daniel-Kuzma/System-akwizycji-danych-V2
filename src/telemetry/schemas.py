@@ -8,3 +8,8 @@ class TelemeterRespond(BaseModel):
 
 class AnalizeRespons(BaseModel):
     percentage : float
+
+class TelemetryPayload(BaseModel):
+    token: str
+    odczyt_temperatury: float
+    odczyt_wilgotnosc: float

@@ -54,6 +54,8 @@ async def send_email_if_conditions_are_critical(device_id, temperature : float, 
         cultivation_result = cultivation_stmt.scalar()
         user_email_stmt = await db.execute(select(User.email).where(User.id == result.owner_id).limit(1))
         user_email_result = user_email_stmt.scalar()
+        if not cultivation_result or not user_email_result:
+            return
         if cultivation_result.max_temperature < temperature or cultivation_result.min_temperature > temperature:
             await send_email(user_email_result, "Poor temperature conditions", f"{result.device_name} in the {result.device_location} recorded unfavorable temperature conditions: {temperature} °C")
         if cultivation_result.max_humidity < humidity or cultivation_result.min_humidity > humidity:
@@ -67,17 +69,23 @@ async def save_telemeter_in_database(token : str, temperature : float, humidity 
         return False
     device_id = device_result.id
     if await token_verification(token, device_id, db):
-        await send_email_if_conditions_are_critical(device_id, temperature, humidity, db)
         try: 
             temperature_to_save = round(temperature,2)
             humidity_to_save = round(humidity,2)
             new_telemetry = TelemetryData(device_id = device_id, temperature_reading = temperature_to_save, humidity_reading = humidity_to_save)
             db.add(new_telemetry)
             await db.commit()
-            return f"Added data for device: {verification_token[0]}, "
         except Exception as e:
             await db.rollback()
             logger.exception("Problem with saving telemetry data from esp32")
+            return False
+
+        try:
+            await send_email_if_conditions_are_critical(device_id, temperature, humidity, db)
+        except Exception as e:
+            logger.exception("Problem with sending email to user")
+
+        return f"Added data for device: {verification_token[0]}, "
     return False
 
 async def get_telemeter_based_on_time(public_device_id : uuid.UUID, time : str, db : AsyncSession, user):
