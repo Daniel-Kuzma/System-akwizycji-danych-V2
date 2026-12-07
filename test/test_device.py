@@ -79,7 +79,7 @@ async def test_change_device_information(test_data_devices, test_data_users, tes
         assert result.device_name == "Thermometer_Green"
 
 @pytest.mark.asyncio
-async def test_change_device_information_when_analize_is_not_end(test_data_devices, test_data_users, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_change_device_information_when_analize_is_not_end(test_data_devices, test_data_users, test_data_types_of_cultivations, test_data_cultivation_analyses):
     request = ChangeDeviceInformationRequest(
                 type_of_cultivation_id = 2,
                 device_name = "Thermometer_Green",
@@ -103,7 +103,7 @@ async def test_change_device_information_when_device_not_exist(test_data_devices
     assert data["detail"] == "Device with this public id dose not exist"
 
 @pytest.mark.asyncio
-async def test_create_new_cultivation_analysis(test_data_devices, test_data_cultivation_analyzes):
+async def test_create_new_cultivation_analysis(test_data_devices, test_data_cultivation_analyses):
     client.put("/device/end-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     respons = client.post("/device/start-new-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_201_CREATED
@@ -111,28 +111,28 @@ async def test_create_new_cultivation_analysis(test_data_devices, test_data_cult
     assert data["message"] == "Start new cultivation analysis"
 
 @pytest.mark.asyncio
-async def test_create_new_cultivation_analysis_when_analize_is_not_end(test_data_devices, test_data_cultivation_analyzes):
+async def test_create_new_cultivation_analysis_when_analize_is_not_end(test_data_devices, test_data_cultivation_analyses):
     respons = client.post("/device/start-new-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_403_FORBIDDEN
     data = respons.json()
     assert data["detail"] == "If you want to start new analize you need to end last cultivation analysis"
 
 @pytest.mark.asyncio
-async def test_create_new_cultivation_analysis_when_device_not_exist(test_data_devices, test_data_cultivation_analyzes):
+async def test_create_new_cultivation_analysis_when_device_not_exist(test_data_devices, test_data_cultivation_analyses):
     respons = client.post("/device/start-new-cultivation-analysis-by-user/6445bce4-110b-450e-993e-6efcaf18f2a4")
     assert respons.status_code == status.HTTP_400_BAD_REQUEST
     data = respons.json()
     assert data["detail"] == "Device with this public id dose not exist"
 
 @pytest.mark.asyncio
-async def test_stop_cultivation_analysis(test_data_devices, test_data_cultivation_analyzes):
+async def test_stop_cultivation_analysis(test_data_devices, test_data_cultivation_analyses):
     respons = client.put("/device/end-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_200_OK
     data = respons.json()
     assert data["message"] == "Successfully end cultivation analysis"
 
 @pytest.mark.asyncio
-async def test_stop_cultivation_analysis_when_analize_is_already_end(test_data_devices, test_data_cultivation_analyzes):
+async def test_stop_cultivation_analysis_when_analize_is_already_end(test_data_devices, test_data_cultivation_analyses):
     client.put("/device/end-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     respons = client.put("/device/end-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_200_OK
@@ -140,14 +140,14 @@ async def test_stop_cultivation_analysis_when_analize_is_already_end(test_data_d
     assert data["message"] == "Already end cultivation analyze"
 
 @pytest.mark.asyncio
-async def test_stop_cultivation_analysis_when_analize_is_not_started(test_data_devices, test_data_cultivation_analyzes):
+async def test_stop_cultivation_analysis_when_analize_is_not_started(test_data_devices, test_data_cultivation_analyses):
     respons = client.put("/device/end-cultivation-analysis-by-user/32a8d764-7f62-4c25-843c-c29b547ca3d1")
     assert respons.status_code == status.HTTP_200_OK
     data = respons.json()
     assert data["message"] == "There is no active analysis"
 
 @pytest.mark.asyncio
-async def test_stop_cultivation_analysis_when_device_not_exist(test_data_devices, test_data_cultivation_analyzes):
+async def test_stop_cultivation_analysis_when_device_not_exist(test_data_devices, test_data_cultivation_analyses):
     respons = client.put("/device/end-cultivation-analysis-by-user/6445bce4-110b-450e-993e-6efcaf18f2a4")
     assert respons.status_code == status.HTTP_400_BAD_REQUEST
     data = respons.json()

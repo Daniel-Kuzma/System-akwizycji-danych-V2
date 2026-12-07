@@ -77,7 +77,7 @@ async def test_data_users():
 
 @pytest_asyncio.fixture
 async def test_data_types_of_cultivations():
-    cultivation_1 = models.TypyOfCultivation(
+    cultivation_1 = models.TypeOfCultivation(
         id = 1,
         name_of_cultivation = "pomidor",
         min_temperature = 0,
@@ -85,7 +85,7 @@ async def test_data_types_of_cultivations():
         min_humidity = 20,
         max_humidity = 85)
 
-    cultivation_2 = models.TypyOfCultivation(
+    cultivation_2 = models.TypeOfCultivation(
         id = 2,
         name_of_cultivation = "ogórek",
         min_temperature = 5,
@@ -134,7 +134,7 @@ async def test_data_devices():
         yield devices
 
 @pytest_asyncio.fixture
-async def test_data_cultivation_analyzes():
+async def test_data_cultivation_analyses():
     analize = models.CultivationAnalysis(
         id = 1,
         device_id = 1,

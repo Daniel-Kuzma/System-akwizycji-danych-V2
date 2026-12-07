@@ -4,7 +4,7 @@ src_path = str(Path(__file__).resolve().parent.parent / "src")
 sys.path.insert(0, src_path)
 
 from src.database.core import LocalAsyncSession
-from src.database.models import TypyOfCultivation
+from src.database.models import TypeOfCultivation
 from sqlalchemy import insert
 from src.core.server_logger import logger
 import asyncio
@@ -14,7 +14,7 @@ import asyncio
 async def load_cultivation_stats():
     try:
         async with LocalAsyncSession() as db:
-            await db.execute(insert(TypyOfCultivation),[
+            await db.execute(insert(TypeOfCultivation),[
                 {"name_of_cultivation" : "Róża", "min_temperature" : 12, "max_temperature" : 28, "min_humidity" : 60, "max_humidity" : 85},
                 {"name_of_cultivation" : "Tulipan", "min_temperature" : 12, "max_temperature" : 22, "min_humidity" : 65, "max_humidity" : 85},
                 {"name_of_cultivation" : "Chryzantemy", "min_temperature" : 14, "max_temperature" : 25, "min_humidity" : 65, "max_humidity" : 85},

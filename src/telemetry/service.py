@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from database.models import Device, TelemetryData, DeviceApiKey, TypyOfCultivation, CultivationAnalysis, User
+from database.models import Device, TelemetryData, DeviceApiKey, TypeOfCultivation, CultivationAnalysis, User
 from sqlalchemy import select, desc, func
 from auth.service import crypt_context
 from datetime import datetime
@@ -50,7 +50,7 @@ async def send_email_if_conditions_are_critical(device_id, temperature : float, 
     stmt = await db.execute(select(Device).where(Device.id == device_id).limit(1))
     result = stmt.scalar()
     if result.is_email_alert_enable:
-        cultivation_stmt = await db.execute(select(TypyOfCultivation).where(TypyOfCultivation.id == result.type_of_cultivation_id).limit(1))
+        cultivation_stmt = await db.execute(select(TypeOfCultivation).where(TypeOfCultivation.id == result.type_of_cultivation_id).limit(1))
         cultivation_result = cultivation_stmt.scalar()
         user_email_stmt = await db.execute(select(User.email).where(User.id == result.owner_id).limit(1))
         user_email_result = user_email_stmt.scalar()
@@ -70,8 +70,8 @@ async def save_telemeter_in_database(token : str, temperature : float, humidity 
     device_id = device_result.id
     if await token_verification(token, device_id, db):
         try: 
-            temperature_to_save = round(temperature,2)
-            humidity_to_save = round(humidity,2)
+            temperature_to_save = round(temperature,1)
+            humidity_to_save = round(humidity,1)
             new_telemetry = TelemetryData(device_id = device_id, temperature_reading = temperature_to_save, humidity_reading = humidity_to_save)
             db.add(new_telemetry)
             await db.commit()
@@ -110,8 +110,8 @@ async def analyze_the_temperature_result(public_device_id : uuid.UUID, db : Asyn
     if not device_result:
             raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "This device does not exist")
     try:
-        cultivation_stmt = await db.execute(select(*CultivationAnalysis.__table__.c, *TypyOfCultivation.__table__.c)
-                                            .join(TypyOfCultivation, CultivationAnalysis.type_of_cultivation_id == TypyOfCultivation.id)
+        cultivation_stmt = await db.execute(select(*CultivationAnalysis.__table__.c, *TypeOfCultivation.__table__.c)
+                                            .join(TypeOfCultivation, CultivationAnalysis.type_of_cultivation_id == TypeOfCultivation.id)
                                             .where(CultivationAnalysis.device_id == device_result.id)
                                             .order_by(desc(CultivationAnalysis.analysis_start_date)))
         cultivation_result = cultivation_stmt.mappings().all()
@@ -146,8 +146,8 @@ async def analyze_the_humidity_result(public_device_id : uuid.UUID, db : AsyncSe
     if not device_result:
             raise HTTPException(status_code = status.HTTP_401_UNAUTHORIZED, detail = "This device does not exist")
     try:
-        cultivation_stmt = await db.execute(select(*CultivationAnalysis.__table__.c, *TypyOfCultivation.__table__.c)
-                                            .join(TypyOfCultivation, CultivationAnalysis.type_of_cultivation_id == TypyOfCultivation.id)
+        cultivation_stmt = await db.execute(select(*CultivationAnalysis.__table__.c, *TypeOfCultivation.__table__.c)
+                                            .join(TypeOfCultivation, CultivationAnalysis.type_of_cultivation_id == TypeOfCultivation.id)
                                             .where(CultivationAnalysis.device_id == device_result.id)
                                             .order_by(desc(CultivationAnalysis.analysis_start_date)))
         cultivation_result = cultivation_stmt.mappings().all()
@@ -168,7 +168,7 @@ async def analyze_the_humidity_result(public_device_id : uuid.UUID, db : AsyncSe
         result_of_all_data = count_stmt.scalar()
 
         if result_of_all_data == 0:
-            return {"percentage": 0.0}
+            return {"percentage" : 0.0}
 
         percentage_result = round(result_of_good_data/result_of_all_data*100,1)
         return {"percentage" : percentage_result}

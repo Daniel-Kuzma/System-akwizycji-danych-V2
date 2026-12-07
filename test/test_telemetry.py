@@ -80,7 +80,7 @@ async def test_get_all_user_device_when_device_not_exist(test_data_devices, test
     assert data["detail"] == "This device does not exist"
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_temperature(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_temperature(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyses):
     respons = client.get("/telemetry/get-cultivation-temperature-analyses/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_200_OK
     data = respons.json()
@@ -88,7 +88,7 @@ async def test_get_cultivation_analize_temperature(test_data_devices, test_data_
     assert validate_analize.percentage == 75
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_temperature_when_cultivation_analize_is_end(test_data_devices, test_data_users, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_temperature_when_cultivation_analize_is_end(test_data_devices, test_data_users, test_data_types_of_cultivations, test_data_cultivation_analyses):
     client.put("/device/end-cultivation-analysis-by-user/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     respons = client.get("/telemetry/get-cultivation-temperature-analyses/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_200_OK
@@ -97,14 +97,14 @@ async def test_get_cultivation_analize_temperature_when_cultivation_analize_is_e
     assert validate_analize.percentage == 0
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_temperature_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_temperature_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyses):
     respons = client.get("/telemetry/get-cultivation-temperature-analyses/6445bce4-110b-450e-993e-6efcaf18f2a4")
     assert respons.status_code == status.HTTP_401_UNAUTHORIZED
     data = respons.json()
     assert data["detail"] == "This device does not exist"
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_humidity(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_humidity(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyses):
     respons = client.get("/telemetry/get-cultivation-humidity-analyses/8e8bf79e-5008-453f-b5cf-b2fb047f7360")
     assert respons.status_code == status.HTTP_200_OK
     data = respons.json()
@@ -112,14 +112,14 @@ async def test_get_cultivation_analize_humidity(test_data_devices, test_data_use
     assert validate_analize.percentage == 75
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_humidity_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_humidity_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyses):
     respons = client.get("/telemetry/get-cultivation-humidity-analyses/6445bce4-110b-450e-993e-6efcaf18f2a4")
     assert respons.status_code == status.HTTP_401_UNAUTHORIZED
     data = respons.json()
     assert data["detail"] == "This device does not exist"
 
 @pytest.mark.asyncio
-async def test_get_cultivation_analize_humidity_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyzes):
+async def test_get_cultivation_analize_humidity_when_device_not_exist(test_data_devices, test_data_users, test_data_telemetry_data, test_data_types_of_cultivations, test_data_cultivation_analyses):
     respons = client.get("/telemetry/get-cultivation-humidity-analyses/6445bce4-110b-450e-993e-6efcaf18f2a4")
     assert respons.status_code == status.HTTP_401_UNAUTHORIZED
     data = respons.json()

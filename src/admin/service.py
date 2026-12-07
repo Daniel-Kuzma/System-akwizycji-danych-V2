@@ -1,5 +1,5 @@
 from sqlalchemy.ext.asyncio import AsyncSession
-from database.models import User, AuditLog, TypyOfCultivation, Device, DeviceApiKey, TelemetryData, DeviceApiKey, CultivationAnalysis
+from database.models import User, AuditLog, TypeOfCultivation, Device, DeviceApiKey, TelemetryData, DeviceApiKey, CultivationAnalysis
 from sqlalchemy import select, update, delete, desc
 from sqlalchemy.orm import defer
 from fastapi import HTTPException
@@ -159,7 +159,7 @@ async def get_audit_logs(user_id_for_logs, device_public_id, db : AsyncSession, 
 
 async def get_cultivations(cultivation_type, db : AsyncSession, user):
     await admin_check(user)
-    stmt = await db.execute(select(TypyOfCultivation).where(TypyOfCultivation.name_of_cultivation == cultivation_type).limit(1))
+    stmt = await db.execute(select(TypeOfCultivation).where(TypeOfCultivation.name_of_cultivation == cultivation_type).limit(1))
     result = stmt.scalar()
     if result is None:
         raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "This type of cultivation dose not exist")
@@ -172,7 +172,7 @@ async def get_cultivations(cultivation_type, db : AsyncSession, user):
 async def all_cultivations(db: AsyncSession, user):
     await admin_check(user)
     try:
-        stmt = await db.execute(select(TypyOfCultivation))
+        stmt = await db.execute(select(TypeOfCultivation))
         result = stmt.scalars().all()
         return result
     except Exception as e:
@@ -183,7 +183,7 @@ async def add_new_cultivation(cultivation_request : CultivationRequest, db : Asy
     await admin_check(user)
 
     try:
-        new_cultivation = TypyOfCultivation(name_of_cultivation = cultivation_request.name_of_cultivation,
+        new_cultivation = TypeOfCultivation(name_of_cultivation = cultivation_request.name_of_cultivation,
                                             min_temperature = cultivation_request.min_temperature,
                                             max_temperature = cultivation_request.max_temperature,
                                             min_humidity = cultivation_request.min_humidity,
@@ -204,18 +204,18 @@ async def add_new_cultivation(cultivation_request : CultivationRequest, db : Asy
 async def update_cultivation(type_of_cultivation, cultivation_request : CultivationRequest, db : AsyncSession, user):
     await admin_check(user)
 
-    is_cultivation_exist_stmt = await db.execute(select(TypyOfCultivation).where(TypyOfCultivation.name_of_cultivation == type_of_cultivation).limit(1))
+    is_cultivation_exist_stmt = await db.execute(select(TypeOfCultivation).where(TypeOfCultivation.name_of_cultivation == type_of_cultivation).limit(1))
     is_cultivation_exist_result = is_cultivation_exist_stmt.scalar()
     if is_cultivation_exist_result is None:
         raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "This cultivation dose not exist")
     try:
-        await db.execute(update(TypyOfCultivation)
+        await db.execute(update(TypeOfCultivation)
                    .values(name_of_cultivation = cultivation_request.name_of_cultivation,
                     min_temperature = cultivation_request.min_temperature,
                     max_temperature = cultivation_request.max_temperature,
                     min_humidity = cultivation_request.min_humidity,
                     max_humidity = cultivation_request.max_humidity)
-                    .where(TypyOfCultivation.name_of_cultivation == type_of_cultivation))
+                    .where(TypeOfCultivation.name_of_cultivation == type_of_cultivation))
         await create_audit_log(db, user_id = user.get("private_id"), action = "UPDATE CULTIVATION", entity_type = "types_of_cultivations", entity_id = is_cultivation_exist_result.name_of_cultivation)
         await db.commit()
         return {"message" : "Successfully updated cultivation"}
@@ -226,13 +226,13 @@ async def update_cultivation(type_of_cultivation, cultivation_request : Cultivat
 
 async def delete_cult_type(type_of_cultivation, db : AsyncSession, user):
     await admin_check(user)
-    is_cultivation_exist_stmt = await db.execute(select(TypyOfCultivation).where(TypyOfCultivation.name_of_cultivation == type_of_cultivation).limit(1))
+    is_cultivation_exist_stmt = await db.execute(select(TypeOfCultivation).where(TypeOfCultivation.name_of_cultivation == type_of_cultivation).limit(1))
     is_cultivation_exist_result = is_cultivation_exist_stmt.scalar()
     if is_cultivation_exist_result is None:
         raise HTTPException(status_code = status.HTTP_400_BAD_REQUEST, detail = "This cultivation dose not exist")
 
     try:
-        await db.execute(delete(TypyOfCultivation).where(TypyOfCultivation.name_of_cultivation == type_of_cultivation))
+        await db.execute(delete(TypeOfCultivation).where(TypeOfCultivation.name_of_cultivation == type_of_cultivation))
         await create_audit_log(db, user_id = user.get("private_id"), action = "DELETE CULTIVATION", entity_type = "types_of_cultivations", entity_id = is_cultivation_exist_result.name_of_cultivation)
         await db.commit()
         return {"message" : "Successfully deleted cultivation"}
@@ -246,9 +246,9 @@ async def get_all_device(db : AsyncSession, user):
     try:
         device_stmt = await db.execute(select(*Device.__table__.c,
                                               User.public_id.label("owner_public_id"),
-                                              TypyOfCultivation.name_of_cultivation)
+                                              TypeOfCultivation.name_of_cultivation)
                                     .join(User, Device.owner_id == User.id)
-                                    .join(TypyOfCultivation, Device.type_of_cultivation_id == TypyOfCultivation.id))
+                                    .join(TypeOfCultivation, Device.type_of_cultivation_id == TypeOfCultivation.id))
         device_result = device_stmt.mappings().all()
         return device_result
     except Exception as e:
@@ -261,9 +261,9 @@ async def get_all_user_devices(public_id : str, db : AsyncSession, user):
     try:
         device_stmt = await db.execute(select(*Device.__table__.c,
                                               User.public_id.label("owner_public_id"),
-                                              TypyOfCultivation.name_of_cultivation)
+                                              TypeOfCultivation.name_of_cultivation)
                                             .join(User, Device.owner_id == User.id)
-                                            .join(TypyOfCultivation, Device.type_of_cultivation_id == TypyOfCultivation.id)
+                                            .join(TypeOfCultivation, Device.type_of_cultivation_id == TypeOfCultivation.id)
                                             .where(Device.owner_id == user_result.id))
         device_result = device_stmt.mappings().all()
         return device_result
@@ -277,9 +277,9 @@ async def show_device_information(device_public_id : str, db : AsyncSession, use
     try:
         device_stmt = await db.execute(select(*Device.__table__.c,
                                               User.public_id.label("owner_public_id"),
-                                              TypyOfCultivation.name_of_cultivation)
+                                              TypeOfCultivation.name_of_cultivation)
                                             .join(User, Device.owner_id == User.id)
-                                            .join(TypyOfCultivation, Device.type_of_cultivation_id == TypyOfCultivation.id)
+                                            .join(TypeOfCultivation, Device.type_of_cultivation_id == TypeOfCultivation.id)
                                             .where(Device.id == device_result.id))
         device_result = device_stmt.mappings()            
         return device_result
