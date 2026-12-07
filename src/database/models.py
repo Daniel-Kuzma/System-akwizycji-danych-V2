@@ -1,5 +1,5 @@
-from sqlalchemy.orm import DeclarativeBase, mapped_column, Mapped, relationship
-from sqlalchemy import ForeignKey, Enum, func
+from sqlalchemy.orm import DeclarativeBase, mapped_column, Mapped
+from sqlalchemy import ForeignKey, Enum, func, Index
 from datetime import datetime
 import uuid
 
@@ -20,7 +20,7 @@ class User(Base):
     user_role : Mapped[str] = mapped_column(Enum("user", "admin", name = "enum_name"), default = "user")
     created_at : Mapped[datetime] = mapped_column(server_default = func.now())
 
-class TypyOfCultivation(Base):
+class TypeOfCultivation(Base):
     __tablename__ = "types_of_cultivations"
     id : Mapped[int] = mapped_column(primary_key = True, index = True)
     name_of_cultivation : Mapped[str] = mapped_column(unique = True)
@@ -35,23 +35,27 @@ class Device(Base):
     id : Mapped[int] = mapped_column(primary_key = True, index = True)
     public_id : Mapped[uuid.UUID] = mapped_column(default = uuid.uuid4, unique = True)
     owner_id : Mapped[int] = mapped_column(ForeignKey("users.id", ondelete = "CASCADE"))
-    type_of_cultivation_id : Mapped[int | None] = mapped_column(ForeignKey("types_of_cultivations.id", ondelete = "SET NULL"))
+    type_of_cultivation_id : Mapped[int | None] = mapped_column(ForeignKey("types_of_cultivations.id",
+                                                                            ondelete = "SET NULL"))
     device_name : Mapped[str] = mapped_column()
     device_location : Mapped[str] = mapped_column()
-    is_email_alert_enable : Mapped[bool] = mapped_column()
+    is_email_alert_enable : Mapped[bool] = mapped_column(default = False)
     device_status : Mapped[str] = mapped_column(default = "Online")
 
 class CultivationAnalysis(Base):
-    __tablename__ = "cultivation_analyzes"
+    __tablename__ = "cultivation_analyses"
     id : Mapped[int] = mapped_column(primary_key = True, index = True)
-    device_id : Mapped[int] = mapped_column(ForeignKey("devices.id", onupdate = "CASCADE"))
+    device_id : Mapped[int] = mapped_column(ForeignKey("devices.id", ondelete = "CASCADE"))
     type_of_cultivation_id : Mapped[int | None] = mapped_column(ForeignKey("types_of_cultivations.id", ondelete = "SET NULL"))
     analysis_start_date : Mapped[datetime] = mapped_column(server_default = func.now())
-    analysis_end_date : Mapped[datetime] = mapped_column(nullable = True)
+    analysis_end_date : Mapped[datetime | None] = mapped_column(nullable = True)
 
 class TelemetryData(Base):
     __tablename__ = "telemetry_data"
-    id : Mapped[int] = mapped_column(primary_key = True, index = True)
+    __table_args__ = (
+        Index("ix_telemetry_device_created", "device_id", "created_at"),
+    )
+    id : Mapped[int] = mapped_column(primary_key = True)
     device_id : Mapped[int] = mapped_column(ForeignKey("devices.id", ondelete = "CASCADE"))
     temperature_reading : Mapped[float] = mapped_column()
     humidity_reading : Mapped[float] = mapped_column()
