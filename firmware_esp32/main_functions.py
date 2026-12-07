@@ -25,14 +25,12 @@ def wifi_connect(ssid, password):
     wifi = network.WLAN(network.STA_IF)
     wifi.active(True)
     wifi.connect(ssid, password)
-    timeout = 10
+    timeout = 15
     while not wifi.isconnected() and timeout > 0:
         time.sleep(1)
         timeout -= 1
-    if wifi.isconnected():
-        return True
-    else:
-        return False
+    return wifi.isconnected()
+    
     
 # funkcja do zapisu uzyskanego ssid, hasła, url i tokena gdzie maja byc postowane wyniki z czujnika (w pamieci)
 def save_config(ssid, haslo, token):

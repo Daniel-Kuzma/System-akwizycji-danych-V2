@@ -1,5 +1,5 @@
 # MicroPico: Initialize MicroPico project
-from machine import Pin, I2C, deepsleep, reset 
+from machine import Pin, I2C, deepsleep, reset, WDT
 import json
 import time 
 import network
@@ -7,6 +7,7 @@ import sys
 import os
 import socket
 from umqtt.simple import MQTTClient
+import ubinascii
 
 # plik z funkcjami
 from main_functions import web_page, save_config, load_config, file_exists, wifi_connect, error_blinking
@@ -22,9 +23,9 @@ button = Pin(9, Pin.IN, Pin.PULL_UP) # przycisk
 i2c = I2C(scl=Pin(20), sda=Pin(19), freq=400000) 
 sensor = sht31.SHT31(i2c, addr=0x44)
 
-time.sleep(2)
-#stan początkowy diody na ON
+#stan początkowy diody na OFF
 dioda.value(0)
+error_blinking(dioda, 1, 2)
 
 # ten fragment kodu służy do resetowania ustawieni płytki przed konfiguracją wifi i url
 # jeżeli uzytkownik przytrzyma przycisk przez 3 sekundy płytka sie resetuje
@@ -97,26 +98,31 @@ if not file_exists("config.json"):
             print("Wystąpił błąd:", e)
 
 try_to_read_config = load_config() # próba odczytu ustawieni konfiguracyjnych
+
 if try_to_read_config:
     ssid = try_to_read_config["ssid"]
     haslo = try_to_read_config["haslo"]
     token = try_to_read_config["token"]
 else:
     reset()
+wdt = WDT(timeout = 20000)
 
 if wifi_connect(ssid, haslo):
     dioda.value(1)
 else:
-    reset()
+    deepsleep(120000)
 
 print("Połączono z wifi ")
 
-client = MQTTClient("client", "192.168.0.105")
-client.connect()
-print("Połączono z brokerem")
-time.sleep(2)
+client_id = ubinascii.hexlify(network.WLAN().config('mac'))
 
 try:
+    client = MQTTClient(client_id, "192.168.0.105", keepalive=60)
+    client.connect()
+    print("Połączono z brokerem")
+    time.sleep(0.1)
+    
+    
     # pobranie temperatury i wilgotność 
     temp, humi = sensor.get_temp_humi() 
     # zapisanie do zmiennej
@@ -125,14 +131,15 @@ try:
         "odczyt_temperatury" : temp,
         "odczyt_wilgotnosc" : humi,
     }
-    client.publish("Temperature", json.dumps(data).encode("utf-8"))
+    client.publish("Temperature", json.dumps(data).encode("utf-8"), qos=1)
     print("Wysłano dane")
-    dioda.value(0)
-    time.sleep(2) 
+    time.sleep(0.1) 
     client.disconnect()
 except Exception as e:
     print(e)
-
-deepsleep(120000)
+finally:
+    dioda.value(0)
+    time.sleep(0.2)
+    deepsleep(120000)
 
 
