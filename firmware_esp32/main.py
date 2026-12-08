@@ -128,8 +128,8 @@ try:
     # zapisanie do zmiennej
     data = {
         "token" : token,
-        "odczyt_temperatury" : temp,
-        "odczyt_wilgotnosc" : humi,
+        "temperature" : temp,
+        "humidity" : humi,
     }
     client.publish("Temperature", json.dumps(data).encode("utf-8"), qos=1)
     print("Wysłano dane")
